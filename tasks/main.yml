@@ -8,7 +8,7 @@
 - name: Install authorized keys
   ansible.posix.authorized_key:
     key: "{{ lookup('file', item.src) }}"
-    state: present
+    state: "{{ item.state | d('present') }}"
     user: "{{ item.user }}"
   loop: "{{ ssh_keys_authorized_keys }}"
   loop_control:
@@ -36,14 +36,15 @@
 
 - name: Ensure directory for keys exist
   ansible.builtin.file:
+    group: "{{ item.group }}"
     mode: "0700"
     owner: "{{ item.owner }}"
-    group: "{{ item.group }}"
     path: "{{ item.dest | dirname }}"
     state: directory
   loop: "{{ ssh_keys_private_keys + ssh_keys_public_keys }}"
   loop_control:
     label: "{{ item.dest | dirname }}"
+  when: item.state | d('present') == 'present'
 
 - name: Install private keys
   ansible.builtin.copy:
@@ -56,6 +57,7 @@
   loop_control:
     label: "{{ item.dest }}"
   no_log: true
+  when: item.state | d('present') == 'present'
 
 - name: Install public keys
   ansible.builtin.copy:
@@ -67,3 +69,13 @@
   loop: "{{ ssh_keys_public_keys }}"
   loop_control:
     label: "{{ item.dest }}"
+  when: item.state | d('present') == 'present'
+
+- name: Remove absent keys
+  ansible.builtin.file:
+    path: "{{ item.dest }}"
+    state: absent
+  loop: "{{ ssh_keys_private_keys + ssh_keys_public_keys }}"
+  loop_control:
+    label: "{{ item.dest }}"
+  when: item.state | d('present') == 'absent'

@@ -31,6 +31,8 @@ Role Variables
 | ssh_keys_private_keys    | yes      | `[]`                        | list      |                              |
 | ssh_keys_public_keys     | yes      | `[]`                        | list      |                              |
 
+Each item of `ssh_keys_authorized_keys`, `ssh_keys_private_keys` and `ssh_keys_public_keys` takes an optional `state` (`present` by default). `absent` removes the authorized key, or deletes the file at `dest`, so a rotated key can be retired.
+
 Dependencies
 ------------
 

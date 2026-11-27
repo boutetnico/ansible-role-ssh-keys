@@ -95,3 +95,11 @@ def test_ssh_directory_ownership(host, username, groupname, path, mode):
     assert d.user == username
     assert d.group == groupname
     assert d.mode == mode
+
+
+def test_absent_authorized_key_removed(host):
+    assert not host.file("/root/.ssh/authorized_keys").contains("OLDPUBLICKEY3")
+
+
+def test_absent_key_file_removed(host):
+    assert not host.file("/root/.ssh/id_rsa_old").exists

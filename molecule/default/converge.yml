@@ -8,12 +8,24 @@
         group: users
         create_home: true
 
+    - name: Plant an old authorized key and private key
+      ansible.builtin.shell:
+        cmd: |
+          mkdir -p -m 700 /root/.ssh
+          echo "ssh-rsa OLDPUBLICKEY3 old@molecule" >> /root/.ssh/authorized_keys
+          echo "PRIVATE KEY 3" > /root/.ssh/id_rsa_old
+          touch /root/.old-keys-planted
+        creates: /root/.old-keys-planted
+
   roles:
     - role: boutetnico.ssh_keys
 
       ssh_keys_authorized_keys:
         - user: root
           src: files/id_rsa.pub
+        - user: root
+          src: files/id_rsa_old.pub
+          state: absent
 
       ssh_keys_known_hosts:
         - name: github.com
@@ -36,6 +48,8 @@
           group: users
           src: files/id_rsa_deploy
           dest: /home/testuser/.ssh/id_rsa_testuser
+        - dest: /root/.ssh/id_rsa_old
+          state: absent
 
       ssh_keys_public_keys:
         - owner: root
